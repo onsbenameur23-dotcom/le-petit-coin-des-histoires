@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Petit Coin des Histoires - Lecture Magique pour Enfants</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement de polices ludiques et lisibles pour enfants (Fredoka et Nunito) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chargement de FontAwesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'cursive', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        skyPastel: '#E0F2FE',
+                        sunYellow: '#FDE047',
+                        coralBright: '#FB7185',
+                        mintFresh: '#6EE7B7',
+                        lavenderSoft: '#DDD6FE',
+                        creamPaper: '#FFFBEB',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-gentle': 'bounceGentle 2s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Styles personnalisés complémentaires pour les effets 3D des boutons et le décor */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 40%, #FEF3C7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Effet bouton tactile 3D ludique */
+        .btn-kid {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-kid:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-kid:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-kid:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: translateY(2px);
+        }
+
+        /* Style de surlignage du paragraphe en cours de lecture */
+        .paragraph-active {
+            background-color: #FEF08A; /* Jaune doux très lisible */
+            border-left: 6px solid #F59E0B;
+            transform: scale(1.015);
+            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.25);
+        }
+
+        .paragraph-item {
+            transition: all 0.35s ease;
+        }
+
+        /* Masquer la barre de défilement tout en gardant le scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 relative selection:bg-yellow-300 selection:text-slate-900">
+
+    <!-- Éléments décoratifs en arrière-plan (Nuages et étoiles flottants) -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <!-- Soleil souriant en haut à gauche -->
+        <div class="absolute -top-8 -left-8 w-36 h-36 bg-yellow-300 rounded-full opacity-80 blur-sm animate-pulse-slow"></div>
+        
+        <!-- Nuage SVG 1 -->
+        <svg class="absolute top-12 right-10 w-32 h-20 text-white opacity-80 animate-float" viewBox="0 0 200 120" fill="currentColor">
+            <path d="M45,95 C25,95 10,80 10,60 C10,42 23,28 40,26 C46,10 62,0 80,0 C102,0 120,16 124,37 C127,36 131,36 135,36 C157,36 175,54 175,76 C175,87 166,95 155,95 Z"/>
+        </svg>
+
+        <!-- Nuage SVG 2 -->
+        <svg class="absolute top-1/3 left-6 w-24 h-16 text-white opacity-70 animate-float-delayed hidden md:block" viewBox="0 0 200 120" fill="currentColor">
+            <path d="M45,95 C25,95 10,80 10,60 C10,42 23,28 40,26 C46,10 62,0 80,0 C102,0 120,16 124,37 C127,36 131,36 135,36 C157,36 175,54 175,76 C175,87 166,95 155,95 Z"/>
+        </svg>
+
+        <!-- Étoiles scintillantes -->
+        <div class="absolute top-24 left-1/4 text-yellow-400 text-2xl animate-bounce-gentle">✨</div>
+        <div class="absolute bottom-20 right-12 text-amber-400 text-3xl animate-float">⭐</div>
+        <div class="absolute bottom-32 left-12 text-pink-400 text-2xl animate-pulse">🌟</div>
+    </div>
+
+    <!-- Boîte de notification personnalisée (remplace alert()) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Conteneur principal de l'application -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-8">
+        
+        <!-- En-tête ludique -->
+        <header class="flex flex-col md:flex-row items-center justify-between gap-4 bg-white/90 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-lg border-4 border-sky-200 mb-8">
+            <div class="flex items-center gap-4 text-center md:text-left">
+                <div class="w-16 h-16 bg-gradient-to-tr from-amber-400 to-yellow-300 rounded-2xl flex items-center justify-center text-4xl shadow-md transform -rotate-3 border-2 border-white">
+                    📖
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-sky-700 tracking-tight">
+                        Le Petit Coin des Histoires
+                    </h1>
+                    <p class="text-slate-600 font-semibold text-sm sm:text-base">
+                        Écoute et suis des contes merveilleux à voix haute ! ✨
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bouton d'action pour créer sa propre histoire -->
+            <div class="flex items-center gap-3">
+                <button id="btn-open-modal" onclick="openCustomStoryModal()" class="btn-kid bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-display font-semibold text-base sm:text-lg px-5 py-3 rounded-2xl flex items-center gap-2 border-2 border-emerald-200">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Écrire mon histoire</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Vue 1 : Bibliothèque d'histoires -->
+        <main id="library-view" class="transition-all duration-300">
+            <div class="flex items-center justify-between mb-6 px-2">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 flex items-center gap-3">
+                    <span class="bg-yellow-300 text-amber-900 w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-sm">🏰</span>
+                    Choisis une histoire
+                </h2>
+                <span id="story-count-badge" class="bg-white/80 text-sky-700 font-bold px-4 py-1.5 rounded-full text-sm shadow-sm border border-sky-200">
+                    4 histoires disponibles
+                </span>
+            </div>
+
+            <!-- Grille responsive des cartes d'histoires -->
+            <div id="stories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6 sm:gap-8">
+                <!-- Les cartes sont injectées dynamiquement via JavaScript -->
+            </div>
+        </main>
+
+        <!-- Vue 2 : Lecteur d'histoire interactif (Masqué par défaut) -->
+        <section id="reader-view" class="hidden transition-all duration-300">
+            <!-- Barre de navigation du lecteur -->
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <button onclick="backToLibrary()" class="btn-kid bg-white hover:bg-sky-50 text-sky-700 font-display font-bold text-lg px-5 py-3 rounded-2xl flex items-center gap-3 border-2 border-sky-200">
+                    <i class="fa-solid fa-arrow-left text-xl"></i>
+                    <span>Retour aux histoires</span>
+                </button>
+
+                <!-- Sélecteur de vitesse de lecture adapté aux enfants -->
+                <div class="bg-white/95 px-4 py-2.5 rounded-2xl shadow-sm border-2 border-purple-200 flex items-center gap-2 sm:gap-3">
+                    <span class="font-display font-semibold text-purple-800 text-sm sm:text-base flex items-center gap-1.5">
+                        <i class="fa-solid fa-gauge-high text-purple-500"></i> Vitesse :
+                    </span>
+                    <div class="flex bg-purple-100 p-1 rounded-xl gap-1" role="group" aria-label="Vitesse de lecture">
+                        <button type="button" onclick="setSpeechRate(0.75, this)" class="speed-btn px-3 py-1.5 rounded-lg font-bold text-sm transition-all text-purple-700 hover:bg-white/60">
+                            🐢 Lent
+                        </button>
+                        <button type="button" onclick="setSpeechRate(0.95, this)" class="speed-btn active bg-purple-600 text-white shadow-sm px-3 py-1.5 rounded-lg font-bold text-sm transition-all">
+                            🐰 Normal
+                        </button>
+                        <button type="button" onclick="setSpeechRate(1.2, this)" class="speed-btn px-3 py-1.5 rounded-lg font-bold text-sm transition-all text-purple-700 hover:bg-white/60">
+                            🚀 Rapide
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte principale de lecture -->
+            <div class="bg-[#FFFDF7] rounded-[2rem] shadow-xl border-4 border-amber-200 overflow-hidden">
+                <!-- Bannière de l'histoire en cours -->
+                <div id="reader-header-banner" class="bg-gradient-to-r from-sky-400 to-indigo-400 p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center gap-6">
+                    <div id="reader-illustration" class="w-28 h-28 sm:w-32 sm:h-32 bg-white/25 backdrop-blur-sm rounded-3xl flex items-center justify-center shrink-0 border-4 border-white/50 shadow-inner">
+                        <!-- SVG / Emoji injecté ici -->
+                    </div>
+                    <div class="text-center sm:text-left flex-1">
+                        <div class="inline-flex items-center gap-2 bg-white/25 px-3.5 py-1 rounded-full text-sm font-bold mb-2">
+                            <i class="fa-solid fa-child-reaching"></i>
+                            <span id="reader-age">3 - 6 ans</span>
+                        </div>
+                        <h2 id="reader-title" class="text-3xl sm:text-4xl font-bold drop-shadow-sm mb-2">
+                            Titre de l'histoire
+                        </h2>
+                        <p id="reader-status-text" class="text-white/90 font-semibold text-base flex items-center justify-center sm:justify-start gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full bg-emerald-300"></span>
+                            Prêt à lire ! Appuie sur le gros bouton vert.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Panneau de contrôle audio géant pour enfants -->
+                <div class="bg-amber-50/90 border-b-2 border-amber-200/80 p-4 sm:p-6 sticky top-0 z-20 backdrop-blur-md">
+                    <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                        <!-- Bouton LIRE -->
+                        <button id="btn-play" onclick="startReading()" class="btn-kid bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-display font-bold text-lg sm:text-xl px-6 sm:px-8 py-4 rounded-2xl flex items-center gap-3 border-2 border-emerald-300">
+                            <i class="fa-solid fa-play text-2xl"></i>
+                            <span>Lire</span>
+                        </button>
+
+                        <!-- Bouton PAUSE -->
+                        <button id="btn-pause" onclick="pauseReading()" disabled class="btn-kid bg-gradient-to-b from-amber-400 to-orange-500 text-white font-display font-bold text-lg sm:text-xl px-6 sm:px-8 py-4 rounded-2xl flex items-center gap-3 border-2 border-amber-200">
+                            <i class="fa-solid fa-pause text-2xl"></i>
+                            <span>Pause</span>
+                        </button>
+
+                        <!-- Bouton REPRENDRE -->
+                        <button id="btn-resume" onclick="resumeReading()" disabled class="btn-kid bg-gradient-to-b from-sky-400 to-blue-600 text-white font-display font-bold text-lg sm:text-xl px-6 sm:px-8 py-4 rounded-2xl flex items-center gap-3 border-2 border-sky-200">
+                            <i class="fa-solid fa-forward-step text-2xl"></i>
+                            <span>Reprendre</span>
+                        </button>
+
+                        <!-- Bouton ARRÊTER / RECOMMENCER -->
+                        <button id="btn-stop" onclick="stopReading()" disabled class="btn-kid bg-gradient-to-b from-rose-400 to-red-600 text-white font-display font-bold text-lg sm:text-xl px-6 py-4 rounded-2xl flex items-center gap-3 border-2 border-rose-200">
+                            <i class="fa-solid fa-rotate-left text-2xl"></i>
+                            <span>Recommencer</span>
+                        </button>
+                    </div>
+
+                    <!-- Barre de progression visuelle -->
+                    <div class="max-w-2xl mx-auto mt-4">
+                        <div class="flex justify-between text-xs font-bold text-amber-800 mb-1 px-1">
+                            <span>Progression de l'histoire</span>
+                            <span id="progress-label">0 / 0 paragraphes</span>
+                        </div>
+                        <div class="w-full bg-amber-200/70 h-3.5 rounded-full overflow-hidden p-0.5">
+                            <div id="reading-progress-bar" class="bg-gradient-to-r from-emerald-400 to-sky-500 h-full rounded-full transition-all duration-500 w-0"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zone de texte de l'histoire avec suivi paragraphe par paragraphe -->
+                <div class="p-6 sm:p-10 md:p-12 max-w-4xl mx-auto">
+                    <p class="text-center text-sm font-bold text-slate-400 mb-6 uppercase tracking-wider">
+                        💡 Astuce : Tu peux aussi cliquer sur un paragraphe pour commencer la lecture à cet endroit !
+                    </p>
+                    <div id="story-paragraphs-container" class="space-y-6 text-xl sm:text-2xl leading-relaxed text-slate-700 font-medium">
+                        <!-- Paragraphes générés dynamiquement -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modale pour ajouter une histoire personnalisée -->
+    <div id="custom-story-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-[2rem] max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-emerald-300 transform transition-all max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl sm:text-3xl font-bold text-emerald-700 flex items-center gap-3">
+                    <span class="text-3xl">✍️</span> Crée ta propre histoire
+                </h3>
+                <button onclick="closeCustomStoryModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center text-xl font-bold transition-colors" aria-label="Fermer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="custom-story-form" onsubmit="handleCreateStory(event)" class="space-y-5">
+                <div>
+                    <label for="custom-title" class="block font-display font-bold text-slate-700 text-lg mb-1.5">
+                        Titre de ton histoire 🌟
+                    </label>
+                    <input type="text" id="custom-title" required placeholder="Ex: Le Voyage de Léo sur la Lune" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-400 focus:outline-none text-lg font-semibold text-slate-800">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="custom-age" class="block font-display font-bold text-slate-700 text-lg mb-1.5">
+                            Âge conseillé 🎈
+                        </label>
+                        <select id="custom-age" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-400 focus:outline-none text-lg font-semibold text-slate-800 bg-white">
+                            <option value="2 - 4 ans">2 - 4 ans (Tout-petits)</option>
+                            <option value="3 - 6 ans" selected>3 - 6 ans (Maternelle)</option>
+                            <option value="6 - 9 ans">6 - 9 ans (Primaire)</option>
+                            <option value="Pour tous">Pour toute la famille</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="custom-emoji" class="block font-display font-bold text-slate-700 text-lg mb-1.5">
+                            Choisis une icône 🎨
+                        </label>
+                        <select id="custom-emoji" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-400 focus:outline-none text-lg font-semibold text-slate-800 bg-white">
+                            <option value="🚀">🚀 Fusée spatiale</option>
+                            <option value="🦄">🦄 Licorne magique</option>
+                            <option value="🐻">🐻 Petit ours</option>
+                            <option value="🧚">🧚 Fée des bois</option>
+                            <option value="🦕">🦕 Gentil dinosaure</option>
+                            <option value="pirate">🏴‍☠️ Trésor des pirates</option>
+                            <option value="🐱">🐱 Chaton aventurier</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="custom-content" class="block font-display font-bold text-slate-700 text-lg mb-1.5">
+                        Raconte ton histoire 📖
+                    </label>
+                    <p class="text-xs text-slate-500 font-semibold mb-2">
+                        Sépare les paragraphes en sautant une ligne pour que la voix fasse de jolies pauses !
+                    </p>
+                    <textarea id="custom-content" rows="6" required placeholder="Il était une fois un petit robot très curieux qui adorait jardiner...&#10;&#10;Un matin, il trouva une graine brillante au fond du jardin." class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-400 focus:outline-none text-base sm:text-lg text-slate-800 leading-relaxed"></textarea>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeCustomStoryModal()" class="btn-kid bg-slate-200 hover:bg-slate-300 text-slate-700 font-display font-bold text-lg px-6 py-3 rounded-2xl">
+                        Annuler
+                    </button>
+                    <button type="submit" class="btn-kid bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-display font-bold text-lg px-8 py-3 rounded-2xl flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Ajouter et écouter</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * BASE DE DONNÉES DES HISTOIRES POUR ENFANTS (En français)
+         * ============================================================================
+         */
+        const defaultStories = [
+            {
+                id: 'nuage-curieux',
+                title: "Le Petit Nuage Curieux",
+                age: "3 - 6 ans",
+                themeColor: "from-sky-400 to-blue-500",
+                cardBg: "bg-sky-50 border-sky-200",
+                badgeColor: "bg-sky-100 text-sky-700",
+                illustration: `
+                    <svg class="w-20 h-20" viewBox="0 0 120 120" fill="none">
+                        <circle cx="85" cy="35" r="18" fill="#FDE047"/>
+                        <path d="M30 85C18.9543 85 10 76.0457 10 65C10 54.8195 17.6061 46.4168 27.4601 45.1613C31.3266 32.8938 42.7838 24 56.3333 24C73.0859 24 86.6667 37.5807 86.6667 54.3333C86.6667 55.228 86.628 56.1137 86.5522 56.9889C95.4488 58.6512 102.167 66.4494 102.167 75.8333C102.167 80.8959 98.0626 85 93 85H30Z" fill="white" stroke="#7DD3FC" stroke-width="4"/>
+                        <circle cx="48" cy="62" r="3.5" fill="#1E293B"/>
+                        <circle cx="68" cy="62" r="3.5" fill="#1E293B"/>
+                        <path d="M53 70C55.5 73 60.5 73 63 70" stroke="#FB7185" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="42" cy="67" r="4" fill="#FDA4AF" opacity="0.6"/>
+                        <circle cx="74" cy="67" r="4" fill="#FDA4AF" opacity="0.6"/>
+                    </svg>
+                `,
+                paragraphs: [
+                    "Tout là-haut dans le grand ciel bleu vivait Cumulus, un tout petit nuage blanc aussi doux qu'une boule de coton.",
+                    "Contrairement aux grands nuages qui dormaient toute la journée, Cumulus était très curieux. Il adorait regarder ce qui se passait en bas sur la Terre.",
+                    "Un matin, il aperçut un jardin rempli de fleurs assoiffées qui baissaient la tête sous le soleil chaud.",
+                    "« Oh non, ces jolies fleurs ont besoin d'eau ! » s'écria Cumulus. Alors, il prit une grande inspiration et se mit à chatouiller son propre ventre.",
+                    "Ploc, plic, ploc ! Une douce petite pluie fraîche tomba en chantant sur les pétales colorés.",
+                    "Aussitôt, les fleurs se redressèrent, sourirent et remercièrent Cumulus en envoyant un merveilleux parfum de fraise et de rose jusqu'au ciel."
+                ]
+            },
+            {
+                id: 'ecureuil-noisette',
+                title: "L'Écureuil et la Noisette Magique",
+                age: "4 - 7 ans",
+                themeColor: "from-amber-400 to-orange-500",
+                cardBg: "bg-amber-50 border-amber-200",
+                badgeColor: "bg-amber-100 text-amber-800",
+                illustration: `
+                    <svg class="w-20 h-20" viewBox="0 0 120 120" fill="none">
+                        <path d="M60 25C40 25 28 45 28 68C28 88 42 100 60 100C78 100 92 88 92 68C92 45 80 25 60 25Z" fill="#D97706"/>
+                        <path d="M26 52C26 35 41 22 60 22C79 22 94 35 94 52C75 56 45 56 26 52Z" fill="#78350F"/>
+                        <path d="M60 22V12" stroke="#78350F" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M48 68L52 72L60 64" stroke="#FDE047" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="72" cy="76" r="4" fill="#FDE047"/>
+                        <circle cx="44" cy="82" r="3" fill="#FDE047"/>
+                    </svg>
+                `,
+                paragraphs: [
+                    "Dans la forêt des Chênes Rouges habitait Noisette, un petit écureuil à la queue touffue qui adorait collectionner les trésors de l'automne.",
+                    "Un jour, sous un tapis de feuilles dorées, il découvrit une noisette extraordinaire qui brillait comme une petite étoile d'or.",
+                    "Dès que Noisette la prit dans ses pattes, la noisette se mit à chuchoter : « Bonjour petit ami ! Je peux exaucer un vœu pour toi. »",
+                    "Noisette réfléchit très fort. Il aurait pu demander une montagne de glands ou un château dans les arbres.",
+                    "Mais l'hiver approchait, et il pensa à tous ses amis de la forêt. « Je souhaite que tous les animaux aient bien chaud et assez à manger tout l'hiver ! » dit-il.",
+                    "La noisette scintilla de mille feux, et aussitôt, tous les terriers et tous les nids de la forêt se remplirent de provisions délicieuses et de couvertures de mousse douillette."
+                ]
+            },
+            {
+                id: 'dragon-noir',
+                title: "Le Dragon qui avait peur du noir",
+                age: "3 - 7 ans",
+                themeColor: "from-emerald-400 to-teal-600",
+                cardBg: "bg-emerald-50 border-emerald-200",
+                badgeColor: "bg-emerald-100 text-emerald-800",
+                illustration: `
+                    <svg class="w-20 h-20" viewBox="0 0 120 120" fill="none">
+                        <circle cx="60" cy="65" r="34" fill="#34D399"/>
+                        <path d="M35 40L28 24L45 34Z" fill="#FBBF24"/>
+                        <path d="M85 40L92 24L75 34Z" fill="#FBBF24"/>
+                        <circle cx="48" cy="58" r="5" fill="#1E293B"/>
+                        <circle cx="72" cy="58" r="5" fill="#1E293B"/>
+                        <circle cx="50" cy="56" r="1.5" fill="white"/>
+                        <circle cx="74" cy="56" r="1.5" fill="white"/>
+                        <ellipse cx="60" cy="76" rx="16" ry="10" fill="#A7F3D0"/>
+                        <circle cx="54" cy="74" r="2.5" fill="#065F46"/>
+                        <circle cx="66" cy="74" r="2.5" fill="#065F46"/>
+                        <path d="M88 78C96 72 104 76 102 84C100 90 92 88 88 78Z" fill="#F97316"/>
+                    </svg>
+                `,
+                paragraphs: [
+                    "Barnabé était un jeune dragon vert avec de jolies ailes brillantes, mais il avait un grand secret : dès que le soleil se couchait, il avait très peur du noir.",
+                    "Dans sa grotte, les ombres des rochers ressemblaient à des monstres géants, et le vent faisait des bruits mystérieux.",
+                    "Un soir, une petite luciole nommée Étoile entra en dansant dans la caverne sombre. « Pourquoi trembles-tu ainsi, grand dragon ? » demanda-t-elle.",
+                    "« J'ai peur de l'obscurité », avoua Barnabé en cachant son museau sous ses griffes. La luciole sourit gentiment.",
+                    "« Tu n'as pas besoin d'avoir peur ! Prends une grande inspiration et souffle tout doucement, comme si tu soufflais sur une bougie d'anniversaire. »",
+                    "Barnabé essaya, et une jolie flamme dorée éclaira toute la grotte d'une lumière chaude et rassurante. Depuis ce soir-là, Barnabé éclaire la nuit pour rassurer tous les petits animaux de la vallée."
+                ]
+            },
+            {
+                id: 'baleine-etoilee',
+                title: "La Baleine Étoilée",
+                age: "4 - 8 ans",
+                themeColor: "from-indigo-500 to-purple-600",
+                cardBg: "bg-indigo-50 border-indigo-200",
+                badgeColor: "bg-indigo-100 text-indigo-800",
+                illustration: `
+                    <svg class="w-20 h-20" viewBox="0 0 120 120" fill="none">
+                        <path d="M22 68C22 48 42 36 68 36C88 36 100 48 100 65C100 80 86 88 65 88H35C26 88 22 78 22 68Z" fill="#6366F1"/>
+                        <path d="M24 72L10 58V84L24 72Z" fill="#4F46E5"/>
+                        <path d="M40 88C55 88 75 86 92 76C86 84 74 88 60 88H40Z" fill="#C7D2FE"/>
+                        <circle cx="82" cy="60" r="4" fill="#1E293B"/>
+                        <circle cx="83" cy="59" r="1.5" fill="white"/>
+                        <path d="M62 36C62 24 54 20 50 26M62 36C62 24 70 20 74 26" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="52" cy="54" r="2.5" fill="#FDE047"/>
+                        <circle cx="66" cy="48" r="2" fill="#FDE047"/>
+                        <circle cx="44" cy="66" r="2" fill="#FDE047"/>
+                    </svg>
+                `,
+                paragraphs: [
+                    "Au fond de l'océan Bleu Nuit nageait Céleste, une grande baleine bleue dont le dos était parsemé de taches lumineuses comme des étoiles.",
+                    "Chaque nuit, lorsque les poissons s'endormaient dans les coraux, Céleste remontait tout près de la surface pour chanter sa douce berceuse.",
+                    "Sa voix grave et mélodieuse voyageait à travers les vagues et faisait briller l'eau comme de la poussière d'argent.",
+                    "Un soir de tempête, un petit bateau en papier fabriqué par un enfant s'était perdu loin du rivage.",
+                    "Céleste le souleva délicatement sur son dos étoilé et nagea calmement sous la lune jusqu'à la plage dorée.",
+                    "Au petit matin, l'enfant retrouva son bateau intact, avec un joli coquillage nacré posé à l'intérieur en guise de souvenir."
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * ÉTAT DE L'APPLICATION ET SYNTHÈSE VOCALE (WEB SPEECH API)
+         * ============================================================================
+         */
+        let stories = [...defaultStories];
+        let currentStory = null;
+        let currentParagraphIndex = 0;
+        let isReading = false;
+        let isPaused = false;
+        let speechRate = 0.95; // Vitesse normale légèrement posée pour les enfants
+        let frenchVoice = null;
+        let utterance = null;
+
+        // Référence à l'API Web Speech
+        const synth = window.speechSynthesis;
+
+        /**
+         * Initialise et sélectionne la meilleure voix française disponible sur l'appareil
+         */
+        function loadFrenchVoice() {
+            if (!synth) return;
+            const voices = synth.getVoices();
+            if (voices.length === 0) return;
+
+            // Priorité aux voix françaises douces / naturelles (Google, Microsoft, Apple, etc.)
+            const frVoices = voices.filter(v => v.lang.toLowerCase().includes('fr'));
+            
+            frenchVoice = frVoices.find(v => 
+                v.name.includes('Google français') || 
+                v.name.includes('Amelie') || 
+                v.name.includes('Denise') || 
+                v.name.includes('Thomas') ||
+                v.name.includes('Natural')
+            ) || frVoices[0] || null;
+        }
+
+        // Certains navigateurs chargent les voix de manière asynchrone
+        if (synth) {
+            loadFrenchVoice();
+            if (synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = loadFrenchVoice;
+            }
+        }
+
+        /**
+         * Affiche une notification visuelle douce (remplace alert())
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                info: 'bg-sky-600 border-sky-300 text-white',
+                success: 'bg-emerald-600 border-emerald-300 text-white',
+                warning: 'bg-amber-500 border-amber-200 text-white',
+                error: 'bg-rose-600 border-rose-300 text-white'
+            };
+
+            const icons = {
+                info: 'fa-circle-info',
+                success: 'fa-star',
+                warning: 'fa-volume-high',
+                error: 'fa-triangle-exclamation'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border-2 font-display font-semibold text-base transform transition-all duration-300 translate-x-full ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-xl"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Animation d'entrée
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-full');
+            });
+
+            // Disparition automatique après 3.5 secondes
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-full');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        /**
+         * ============================================================================
+         * RENDU DE LA BIBLIOTHÈQUE D'HISTOIRES
+         * ============================================================================
+         */
+        function renderLibrary() {
+            const grid = document.getElementById('stories-grid');
+            const badge = document.getElementById('story-count-badge');
+            
+            badge.textContent = `${stories.length} histoire${stories.length > 1 ? 's' : ''} disponible${stories.length > 1 ? 's' : ''}`;
+            grid.innerHTML = '';
+
+            stories.forEach((story) => {
+                const card = document.createElement('article');
+                card.className = `group relative bg-white rounded-[2rem] p-6 sm:p-7 shadow-md hover:shadow-xl transition-all duration-300 border-4 ${story.cardBg} flex flex-col justify-between cursor-pointer transform hover:-translate-y-1.5`;
+                card.onclick = () => openStoryReader(story.id);
+
+                // Aperçu de la première phrase
+                const previewText = story.paragraphs[0] || "";
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-24 h-24 rounded-3xl bg-gradient-to-br ${story.themeColor} flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform duration-300 border-2 border-white">
+                                ${story.illustration}
+                            </div>
+                            <span class="${story.badgeColor} font-display font-bold text-sm px-3.5 py-1.5 rounded-full shadow-xs">
+                                🎈 ${story.age}
+                            </span>
+                        </div>
+                        
+                        <h3 class="text-2xl sm:text-2xl font-bold text-slate-800 group-hover:text-sky-600 transition-colors mb-2">
+                            ${escapeHTML(story.title)}
+                        </h3>
+                        
+                        <p class="text-slate-600 text-base line-clamp-2 mb-6 leading-relaxed">
+                            ${escapeHTML(previewText)}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <span class="text-sm font-bold text-slate-400">
+                            <i class="fa-solid fa-book-open mr-1"></i> ${story.paragraphs.length} paragraphes
+                        </span>
+                        <span class="btn-kid bg-gradient-to-r ${story.themeColor} text-white font-display font-bold px-5 py-2.5 rounded-2xl text-base flex items-center gap-2">
+                            <i class="fa-solid fa-headphones"></i>
+                            <span>Écouter</span>
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * GESTION DU LECTEUR D'HISTOIRE
+         * ============================================================================
+         */
+        function openStoryReader(storyId) {
+            const story = stories.find(s => s.id === storyId);
+            if (!story) return;
+
+            // Arrêter toute lecture précédente
+            stopReading(false);
+
+            currentStory = story;
+            currentParagraphIndex = 0;
+
+            // Mise à jour de l'interface du lecteur
+            document.getElementById('reader-title').textContent = story.title;
+            document.getElementById('reader-age').textContent = story.age;
+            document.getElementById('reader-illustration').innerHTML = story.illustration;
+            
+            const banner = document.getElementById('reader-header-banner');
+            banner.className = `bg-gradient-to-r ${story.themeColor} p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center gap-6`;
+
+            // Génération des paragraphes interactifs
+            const container = document.getElementById('story-paragraphs-container');
+            container.innerHTML = '';
+
+            story.paragraphs.forEach((text, index) => {
+                const p = document.createElement('p');
+                p.id = `para-${index}`;
+                p.className = 'paragraph-item p-4 sm:p-5 rounded-2xl cursor-pointer hover:bg-amber-100/60 border-l-4 border-transparent';
+                p.textContent = text;
+                p.title = "Clique pour lire à partir de ce paragraphe";
+                p.onclick = () => jumpToParagraph(index);
+                container.appendChild(p);
+            });
+
+            updateProgressUI();
+            updateControlButtons();
+
+            // Basculer les vues
+            document.getElementById('library-view').classList.add('hidden');
+            document.getElementById('reader-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToLibrary() {
+            stopReading(false);
+            document.getElementById('reader-view').classList.add('hidden');
+            document.getElementById('library-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * ============================================================================
+         * CONTRÔLES DE SYNTHÈSE VOCALE (LIRE, PAUSE, REPRENDRE, ARRÊTER)
+         * ============================================================================
+         */
+        function startReading() {
+            if (!synth) {
+                showToast("Désolé, ton navigateur ne supporte pas la lecture vocale.", "error");
+                return;
+            }
+
+            if (!currentStory) return;
+
+            // Si la lecture était en pause, on reprend simplement
+            if (isPaused && synth.paused) {
+                resumeReading();
+                return;
+            }
+
+            // Annuler tout discours en cours avant de lancer le paragraphe actuel
+            synth.cancel();
+            isReading = true;
+            isPaused = false;
+
+            if (currentParagraphIndex >= currentStory.paragraphs.length) {
+                currentParagraphIndex = 0;
+            }
+
+            speakParagraph(currentParagraphIndex);
+            updateControlButtons();
+        }
+
+        function speakParagraph(index) {
+            if (!currentStory || index >= currentStory.paragraphs.length) {
+                finishStory();
+                return;
+            }
+
+            currentParagraphIndex = index;
+            highlightCurrentParagraph(index);
+            updateProgressUI();
+
+            const textToRead = currentStory.paragraphs[index];
+            utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.lang = 'fr-FR';
+            utterance.rate = speechRate;
+            utterance.pitch = 1.08; // Voix légèrement plus chaleureuse et expressive pour enfants
+
+            if (frenchVoice) {
+                utterance.voice = frenchVoice;
+            }
+
+            // Événement à la fin du paragraphe : passer automatiquement au suivant
+            utterance.onend = () => {
+                if (isReading && !isPaused) {
+                    if (currentParagraphIndex + 1 < currentStory.paragraphs.length) {
+                        // Petite pause naturelle de 350ms entre deux paragraphes
+                        setTimeout(() => {
+                            if (isReading && !isPaused) {
+                                speakParagraph(currentParagraphIndex + 1);
+                            }
+                        }, 350);
+                    } else {
+                        finishStory();
+                    }
+                }
+            };
+
+            utterance.onerror = (event) => {
+                // Ignorer l'erreur 'interrupted' déclenchée volontairement lors d'un clic sur Stop ou saut de paragraphe
+                if (event.error !== 'interrupted' && event.error !== 'canceled') {
+                    console.error("Erreur de synthèse vocale :", event.error);
+                    showToast("Un petit souci avec la voix. Essaie d'appuyer sur Lire !", "warning");
+                    isReading = false;
+                    isPaused = false;
+                    updateControlButtons();
+                }
+            };
+
+            setStatusText("Lecture en cours... Écoute bien ! 🎧", "bg-emerald-400 animate-ping");
+            synth.speak(utterance);
+        }
+
+        function pauseReading() {
+            if (synth && isReading && !isPaused) {
+                synth.pause();
+                isPaused = true;
+                setStatusText("Histoire en pause. Appuie sur Reprendre ! ⏸️", "bg-amber-400");
+                updateControlButtons();
+            }
+        }
+
+        function resumeReading() {
+            if (synth && isPaused) {
+                synth.resume();
+                isPaused = false;
+                isReading = true;
+                setStatusText("Lecture reprise ! 🎧", "bg-emerald-400 animate-ping");
+                updateControlButtons();
+            }
+        }
+
+        function stopReading(resetUI = true) {
+            if (synth) {
+                synth.cancel();
+            }
+            isReading = false;
+            isPaused = false;
+            currentParagraphIndex = 0;
+
+            if (resetUI && currentStory) {
+                clearParagraphHighlights();
+                updateProgressUI();
+                updateControlButtons();
+                setStatusText("Histoire prête depuis le début ! 🌟", "bg-emerald-300");
+            }
+        }
+
+        function jumpToParagraph(index) {
+            if (!currentStory) return;
+            if (synth) {
+                synth.cancel();
+            }
+            isReading = true;
+            isPaused = false;
+            speakParagraph(index);
+            updateControlButtons();
+        }
+
+        function finishStory() {
+            isReading = false;
+            isPaused = false;
+            clearParagraphHighlights();
+            
+            // Afficher la progression à 100%
+            const total = currentStory.paragraphs.length;
+            document.getElementById('reading-progress-bar').style.width = '100%';
+            document.getElementById('progress-label').textContent = `${total} / ${total} paragraphes (Terminé !)`;
+            
+            currentParagraphIndex = 0;
+            updateControlButtons();
+            setStatusText("Bravo ! L'histoire est terminée. 🎉", "bg-yellow-300");
+            showToast("Bravo ! Tu as écouté toute l'histoire ! 🌟", "success");
+        }
+
+        /**
+         * ============================================================================
+         * MISES À JOUR VISUELLES (SURLIGNAGE, BOUTONS, VITESSE)
+         * ============================================================================
+         */
+        function highlightCurrentParagraph(index) {
+            clearParagraphHighlights();
+            const activeEl = document.getElementById(`para-${index}`);
+            if (activeEl) {
+                activeEl.classList.add('paragraph-active', 'text-slate-900', 'font-bold');
+                activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function clearParagraphHighlights() {
+            document.querySelectorAll('.paragraph-item').forEach(el => {
+                el.classList.remove('paragraph-active', 'text-slate-900', 'font-bold');
+            });
+        }
+
+        function updateProgressUI() {
+            if (!currentStory) return;
+            const total = currentStory.paragraphs.length;
+            const current = isReading || isPaused ? currentParagraphIndex + 1 : 0;
+            const percent = total > 0 ? Math.round((current / total) * 100) : 0;
+
+            document.getElementById('reading-progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-label').textContent = `${current} / ${total} paragraphes`;
+        }
+
+        function updateControlButtons() {
+            const btnPlay = document.getElementById('btn-play');
+            const btnPause = document.getElementById('btn-pause');
+            const btnResume = document.getElementById('btn-resume');
+            const btnStop = document.getElementById('btn-stop');
+
+            if (!isReading && !isPaused) {
+                // État initial ou arrêté
+                btnPlay.disabled = false;
+                btnPause.disabled = true;
+                btnResume.disabled = true;
+                btnStop.disabled = true;
+            } else if (isReading && !isPaused) {
+                // En cours de lecture
+                btnPlay.disabled = true;
+                btnPause.disabled = false;
+                btnResume.disabled = true;
+                btnStop.disabled = false;
+            } else if (isPaused) {
+                // En pause
+                btnPlay.disabled = true;
+                btnPause.disabled = true;
+                btnResume.disabled = false;
+                btnStop.disabled = false;
+            }
+        }
+
+        function setStatusText(text, dotClasses) {
+            const statusEl = document.getElementById('reader-status-text');
+            statusEl.innerHTML = `<span class="inline-block w-3 h-3 rounded-full ${dotClasses}"></span> ${text}`;
+        }
+
+        function setSpeechRate(rate, btnElement) {
+            speechRate = rate;
+
+            // Mettre à jour le style actif des boutons de vitesse
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-purple-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-purple-700', 'hover:bg-white/60');
+            });
+            btnElement.classList.add('active', 'bg-purple-600', 'text-white', 'shadow-sm');
+            btnElement.classList.remove('text-purple-700', 'hover:bg-white/60');
+
+            // Si la lecture est en cours, redémarrer le paragraphe actuel avec la nouvelle vitesse
+            if (isReading && !isPaused) {
+                synth.cancel();
+                speakParagraph(currentParagraphIndex);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * CRÉATION D'UNE HISTOIRE PERSONNALISÉE
+         * ============================================================================
+         */
+        function openCustomStoryModal() {
+            const modal = document.getElementById('custom-story-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomStoryModal() {
+            const modal = document.getElementById('custom-story-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleCreateStory(event) {
+            event.preventDefault();
+
+            const titleInput = document.getElementById('custom-title').value.trim();
+            const ageInput = document.getElementById('custom-age').value;
+            const emojiSelect = document.getElementById('custom-emoji').value;
+            const contentInput = document.getElementById('custom-content').value.trim();
+
+            if (!titleInput || !contentInput) {
+                showToast("N'oublie pas d'écrire un titre et une histoire !", "warning");
+                return;
+            }
+
+            // Découper le texte en paragraphes propres (par saut de ligne)
+            const paragraphs = contentInput
+                .split(/\n+/)
+                .map(p => p.trim())
+                .filter(p => p.length > 0);
+
+            const emojiIcon = emojiSelect === 'pirate' ? '🏴‍☠️' : emojiSelect;
+
+            const newStory = {
+                id: 'custom-' + Date.now(),
+                title: titleInput,
+                age: ageInput,
+                themeColor: "from-pink-400 to-rose-500",
+                cardBg: "bg-pink-50 border-pink-200",
+                badgeColor: "bg-pink-100 text-pink-800",
+                illustration: `<span class="text-6xl select-none drop-shadow-sm">${emojiIcon}</span>`,
+                paragraphs: paragraphs
+            };
+
+            // Ajouter en tête de bibliothèque
+            stories.unshift(newStory);
+            renderLibrary();
+
+            // Réinitialiser et fermer la modale
+            document.getElementById('custom-story-form').reset();
+            closeCustomStoryModal();
+            showToast("Ton histoire magique a été ajoutée ! ✨", "success");
+
+            // Ouvrir directement la nouvelle histoire pour la lire
+            openStoryReader(newStory.id);
+        }
+
+        /**
+         * Utilitaire de sécurité pour échapper le HTML saisi par l'utilisateur
+         */
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Arrêter proprement la synthèse vocale si l'utilisateur quitte ou recharge la page
+        window.addEventListener('beforeunload', () => {
+            if (synth) synth.cancel();
+        });
+
+        // Initialisation au chargement de la page
+        window.addEventListener('DOMContentLoaded', () => {
+            renderLibrary();
+        });
+    </script>
+</body>
+</html>
